@@ -1,0 +1,212 @@
+<html>
+<head>
+<title>VehicleManagementPanel.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #6aab73;}
+.s5 { color: #2aacb8;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+VehicleManagementPanel.java</font>
+</center></td></tr></table>
+<pre><span class="s0">import </span><span class="s1">javax</span><span class="s2">.</span><span class="s1">swing</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">javax</span><span class="s2">.</span><span class="s1">swing</span><span class="s2">.</span><span class="s1">table</span><span class="s2">.</span><span class="s1">DefaultTableModel</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.</span><span class="s1">event</span><span class="s2">.</span><span class="s1">ActionEvent</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.</span><span class="s1">SQLException</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">List</span><span class="s2">;</span>
+
+<span class="s0">public class </span><span class="s1">VehicleManagementPanel </span><span class="s0">extends </span><span class="s1">JPanel </span><span class="s2">{</span>
+    <span class="s0">private </span><span class="s1">JTable vehicleTable</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">DefaultTableModel tableModel</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">VehicleDAO vehicleDAO</span><span class="s2">;</span>
+
+    <span class="s0">public </span><span class="s1">VehicleManagementPanel</span><span class="s2">() {</span>
+        <span class="s1">vehicleDAO </span><span class="s2">= </span><span class="s0">new </span><span class="s1">VehicleDAO</span><span class="s2">();</span>
+        <span class="s1">setLayout</span><span class="s2">(</span><span class="s0">new </span><span class="s1">BorderLayout</span><span class="s2">());</span>
+
+        <span class="s3">// Create the table model with column names</span>
+        <span class="s1">String</span><span class="s2">[] </span><span class="s1">columnNames </span><span class="s2">= {</span><span class="s4">&quot;ID&quot;</span><span class="s2">, </span><span class="s4">&quot;Model&quot;</span><span class="s2">, </span><span class="s4">&quot;Year&quot;</span><span class="s2">, </span><span class="s4">&quot;VIN&quot;</span><span class="s2">, </span><span class="s4">&quot;Color&quot;</span><span class="s2">, </span><span class="s4">&quot;Mileage&quot;</span><span class="s2">, </span><span class="s4">&quot;Status&quot;</span><span class="s2">};</span>
+        <span class="s1">tableModel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">DefaultTableModel</span><span class="s2">(</span><span class="s1">columnNames</span><span class="s2">, </span><span class="s5">0</span><span class="s2">);</span>
+        <span class="s1">vehicleTable </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTable</span><span class="s2">(</span><span class="s1">tableModel</span><span class="s2">);</span>
+
+        <span class="s3">// Scrollable table</span>
+        <span class="s1">JScrollPane scrollPane </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JScrollPane</span><span class="s2">(</span><span class="s1">vehicleTable</span><span class="s2">);</span>
+        <span class="s1">add</span><span class="s2">(</span><span class="s1">scrollPane</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">CENTER</span><span class="s2">);</span>
+
+        <span class="s3">// CRUD Panel</span>
+        <span class="s1">JPanel crudPanel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">();</span>
+        <span class="s1">JButton addBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Shto Automjet&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton editBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Modifiko&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton deleteBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Fshij&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton refreshBtn </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Rifresko&quot;</span><span class="s2">);</span>
+
+        <span class="s1">crudPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">addBtn</span><span class="s2">);</span>
+        <span class="s1">crudPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">editBtn</span><span class="s2">);</span>
+        <span class="s1">crudPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">deleteBtn</span><span class="s2">);</span>
+        <span class="s1">crudPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">refreshBtn</span><span class="s2">);</span>
+
+        <span class="s1">add</span><span class="s2">(</span><span class="s1">crudPanel</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">SOUTH</span><span class="s2">);</span>
+
+        <span class="s3">// Add action listeners</span>
+        <span class="s1">addBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s0">this</span><span class="s1">::addVehicle</span><span class="s2">);</span>
+        <span class="s1">editBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s0">this</span><span class="s1">::editVehicle</span><span class="s2">);</span>
+        <span class="s1">deleteBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s0">this</span><span class="s1">::deleteVehicle</span><span class="s2">);</span>
+        <span class="s1">refreshBtn</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">e -&gt; loadVehicles</span><span class="s2">());</span>
+
+        <span class="s3">// Load vehicles when panel is created</span>
+        <span class="s1">loadVehicles</span><span class="s2">();</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">loadVehicles</span><span class="s2">() {</span>
+        <span class="s3">// Clear the table</span>
+        <span class="s1">tableModel</span><span class="s2">.</span><span class="s1">setRowCount</span><span class="s2">(</span><span class="s5">0</span><span class="s2">);</span>
+
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Vehicle</span><span class="s2">&gt; </span><span class="s1">vehicles </span><span class="s2">= </span><span class="s1">vehicleDAO</span><span class="s2">.</span><span class="s1">getAllVehicles</span><span class="s2">();</span>
+            <span class="s0">for </span><span class="s2">(</span><span class="s1">Vehicle vehicle </span><span class="s2">: </span><span class="s1">vehicles</span><span class="s2">) {</span>
+                <span class="s1">Object</span><span class="s2">[] </span><span class="s1">row </span><span class="s2">= {</span>
+                        <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">getId</span><span class="s2">(),</span>
+                        <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">getModel</span><span class="s2">(),</span>
+                        <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">getYear</span><span class="s2">(),</span>
+                        <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">getVin</span><span class="s2">(),</span>
+                        <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">getColor</span><span class="s2">(),</span>
+                        <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">getMileage</span><span class="s2">(),</span>
+                        <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">getStatus</span><span class="s2">()</span>
+                <span class="s2">};</span>
+                <span class="s1">tableModel</span><span class="s2">.</span><span class="s1">addRow</span><span class="s2">(</span><span class="s1">row</span><span class="s2">);</span>
+            <span class="s2">}</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">,</span>
+                    <span class="s4">&quot;Gabim gjatë ngarkimit të automjeteve: &quot; </span><span class="s2">+ </span><span class="s1">e</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">(),</span>
+                    <span class="s4">&quot;Gabim&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">ERROR_MESSAGE</span><span class="s2">);</span>
+            <span class="s1">e</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">();</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">addVehicle</span><span class="s2">(</span><span class="s1">ActionEvent e</span><span class="s2">) {</span>
+        <span class="s1">JTextField modelField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">(</span><span class="s5">10</span><span class="s2">);</span>
+        <span class="s1">JTextField yearField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">(</span><span class="s5">10</span><span class="s2">);</span>
+        <span class="s1">JTextField vinField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">(</span><span class="s5">10</span><span class="s2">);</span>
+        <span class="s1">JTextField colorField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">(</span><span class="s5">10</span><span class="s2">);</span>
+        <span class="s1">JTextField mileageField </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">(</span><span class="s5">10</span><span class="s2">);</span>
+        <span class="s1">String</span><span class="s2">[] </span><span class="s1">statusOptions </span><span class="s2">= {</span><span class="s4">&quot;available&quot;</span><span class="s2">, </span><span class="s4">&quot;rented&quot;</span><span class="s2">, </span><span class="s4">&quot;maintenance&quot;</span><span class="s2">};</span>
+        <span class="s1">JComboBox</span><span class="s2">&lt;</span><span class="s1">String</span><span class="s2">&gt; </span><span class="s1">statusBox </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JComboBox</span><span class="s2">&lt;&gt;(</span><span class="s1">statusOptions</span><span class="s2">);</span>
+
+        <span class="s1">JPanel panel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">(</span><span class="s0">new </span><span class="s1">GridLayout</span><span class="s2">(</span><span class="s5">0</span><span class="s2">, </span><span class="s5">2</span><span class="s2">));</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Model:&quot;</span><span class="s2">));</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">modelField</span><span class="s2">);</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Viti:&quot;</span><span class="s2">));</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">yearField</span><span class="s2">);</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;VIN:&quot;</span><span class="s2">));</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">vinField</span><span class="s2">);</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Ngjyra:&quot;</span><span class="s2">));</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">colorField</span><span class="s2">);</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Kilometrazhi:&quot;</span><span class="s2">));</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">mileageField</span><span class="s2">);</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Statusi:&quot;</span><span class="s2">));</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">statusBox</span><span class="s2">);</span>
+
+        <span class="s0">int </span><span class="s1">result </span><span class="s2">= </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showConfirmDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s1">panel</span><span class="s2">,</span>
+                <span class="s4">&quot;Shto Automjet të ri&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">OK_CANCEL_OPTION</span><span class="s2">);</span>
+
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">result </span><span class="s2">== </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">OK_OPTION</span><span class="s2">) {</span>
+            <span class="s0">try </span><span class="s2">{</span>
+                <span class="s1">Vehicle vehicle </span><span class="s2">= </span><span class="s0">new </span><span class="s1">Vehicle</span><span class="s2">();</span>
+                <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">setModel</span><span class="s2">(</span><span class="s1">modelField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">());</span>
+                <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">setYear</span><span class="s2">(</span><span class="s1">Integer</span><span class="s2">.</span><span class="s1">parseInt</span><span class="s2">(</span><span class="s1">yearField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">()));</span>
+                <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">setVin</span><span class="s2">(</span><span class="s1">vinField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">());</span>
+                <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">setColor</span><span class="s2">(</span><span class="s1">colorField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">());</span>
+                <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">setMileage</span><span class="s2">(</span><span class="s1">Integer</span><span class="s2">.</span><span class="s1">parseInt</span><span class="s2">(</span><span class="s1">mileageField</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">()));</span>
+                <span class="s1">vehicle</span><span class="s2">.</span><span class="s1">setStatus</span><span class="s2">((</span><span class="s1">String</span><span class="s2">) </span><span class="s1">statusBox</span><span class="s2">.</span><span class="s1">getSelectedItem</span><span class="s2">());</span>
+
+                <span class="s1">vehicleDAO</span><span class="s2">.</span><span class="s1">addVehicle</span><span class="s2">(</span><span class="s1">vehicle</span><span class="s2">);</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s4">&quot;Automjeti u shtua me sukses!&quot;</span><span class="s2">);</span>
+                <span class="s1">loadVehicles</span><span class="s2">(); </span><span class="s3">// Reload the table</span>
+            <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">NumberFormatException ex</span><span class="s2">) {</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">,</span>
+                        <span class="s4">&quot;Gabim: Vlera numerike e pavlefshme&quot;</span><span class="s2">,</span>
+                        <span class="s4">&quot;Gabim&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">ERROR_MESSAGE</span><span class="s2">);</span>
+            <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException ex</span><span class="s2">) {</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">,</span>
+                        <span class="s4">&quot;Gabim gjatë shtimit të automjetit: &quot; </span><span class="s2">+ </span><span class="s1">ex</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">(),</span>
+                        <span class="s4">&quot;Gabim&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">ERROR_MESSAGE</span><span class="s2">);</span>
+                <span class="s1">ex</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">();</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">editVehicle</span><span class="s2">(</span><span class="s1">ActionEvent e</span><span class="s2">) {</span>
+        <span class="s0">int </span><span class="s1">selectedRow </span><span class="s2">= </span><span class="s1">vehicleTable</span><span class="s2">.</span><span class="s1">getSelectedRow</span><span class="s2">();</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">selectedRow </span><span class="s2">== -</span><span class="s5">1</span><span class="s2">) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s4">&quot;Ju lutem zgjidhni një automjet për ta modifikuar.&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s0">int </span><span class="s1">vehicleId </span><span class="s2">= (</span><span class="s1">Integer</span><span class="s2">) </span><span class="s1">tableModel</span><span class="s2">.</span><span class="s1">getValueAt</span><span class="s2">(</span><span class="s1">selectedRow</span><span class="s2">, </span><span class="s5">0</span><span class="s2">);</span>
+        <span class="s1">String status </span><span class="s2">= (</span><span class="s1">String</span><span class="s2">) </span><span class="s1">tableModel</span><span class="s2">.</span><span class="s1">getValueAt</span><span class="s2">(</span><span class="s1">selectedRow</span><span class="s2">, </span><span class="s5">6</span><span class="s2">);</span>
+
+        <span class="s1">String</span><span class="s2">[] </span><span class="s1">statusOptions </span><span class="s2">= {</span><span class="s4">&quot;available&quot;</span><span class="s2">, </span><span class="s4">&quot;rented&quot;</span><span class="s2">, </span><span class="s4">&quot;maintenance&quot;</span><span class="s2">};</span>
+        <span class="s1">JComboBox</span><span class="s2">&lt;</span><span class="s1">String</span><span class="s2">&gt; </span><span class="s1">statusBox </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JComboBox</span><span class="s2">&lt;&gt;(</span><span class="s1">statusOptions</span><span class="s2">);</span>
+        <span class="s1">statusBox</span><span class="s2">.</span><span class="s1">setSelectedItem</span><span class="s2">(</span><span class="s1">status</span><span class="s2">);</span>
+
+        <span class="s1">JPanel panel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">(</span><span class="s0">new </span><span class="s1">GridLayout</span><span class="s2">(</span><span class="s5">0</span><span class="s2">, </span><span class="s5">2</span><span class="s2">));</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Statusi i ri:&quot;</span><span class="s2">));</span>
+        <span class="s1">panel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">statusBox</span><span class="s2">);</span>
+
+        <span class="s0">int </span><span class="s1">result </span><span class="s2">= </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showConfirmDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s1">panel</span><span class="s2">,</span>
+                <span class="s4">&quot;Ndrysho Statusin e Automjetit&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">OK_CANCEL_OPTION</span><span class="s2">);</span>
+
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">result </span><span class="s2">== </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">OK_OPTION</span><span class="s2">) {</span>
+            <span class="s0">try </span><span class="s2">{</span>
+                <span class="s1">String newStatus </span><span class="s2">= (</span><span class="s1">String</span><span class="s2">) </span><span class="s1">statusBox</span><span class="s2">.</span><span class="s1">getSelectedItem</span><span class="s2">();</span>
+                <span class="s1">vehicleDAO</span><span class="s2">.</span><span class="s1">updateVehicleStatus</span><span class="s2">(</span><span class="s1">vehicleId</span><span class="s2">, </span><span class="s1">newStatus</span><span class="s2">);</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s4">&quot;Statusi u ndryshua me sukses!&quot;</span><span class="s2">);</span>
+                <span class="s1">loadVehicles</span><span class="s2">(); </span><span class="s3">// Reload the table</span>
+            <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException ex</span><span class="s2">) {</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">,</span>
+                        <span class="s4">&quot;Gabim gjatë ndryshimit të statusit: &quot; </span><span class="s2">+ </span><span class="s1">ex</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">(),</span>
+                        <span class="s4">&quot;Gabim&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">ERROR_MESSAGE</span><span class="s2">);</span>
+                <span class="s1">ex</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">();</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">deleteVehicle</span><span class="s2">(</span><span class="s1">ActionEvent e</span><span class="s2">) {</span>
+        <span class="s0">int </span><span class="s1">selectedRow </span><span class="s2">= </span><span class="s1">vehicleTable</span><span class="s2">.</span><span class="s1">getSelectedRow</span><span class="s2">();</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">selectedRow </span><span class="s2">== -</span><span class="s5">1</span><span class="s2">) {</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s4">&quot;Ju lutem zgjidhni një automjet për ta fshirë.&quot;</span><span class="s2">);</span>
+            <span class="s0">return</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s0">int </span><span class="s1">vehicleId </span><span class="s2">= (</span><span class="s1">Integer</span><span class="s2">) </span><span class="s1">tableModel</span><span class="s2">.</span><span class="s1">getValueAt</span><span class="s2">(</span><span class="s1">selectedRow</span><span class="s2">, </span><span class="s5">0</span><span class="s2">);</span>
+        <span class="s1">String model </span><span class="s2">= (</span><span class="s1">String</span><span class="s2">) </span><span class="s1">tableModel</span><span class="s2">.</span><span class="s1">getValueAt</span><span class="s2">(</span><span class="s1">selectedRow</span><span class="s2">, </span><span class="s5">1</span><span class="s2">);</span>
+
+        <span class="s0">int </span><span class="s1">confirm </span><span class="s2">= </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showConfirmDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">,</span>
+                <span class="s4">&quot;A jeni i sigurt që dëshironi të fshini automjetin &quot; </span><span class="s2">+ </span><span class="s1">model </span><span class="s2">+ </span><span class="s4">&quot;?&quot;</span><span class="s2">,</span>
+                <span class="s4">&quot;Konfirmo Fshirjen&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">YES_NO_OPTION</span><span class="s2">);</span>
+
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">confirm </span><span class="s2">== </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">YES_OPTION</span><span class="s2">) {</span>
+            <span class="s0">try </span><span class="s2">{</span>
+                <span class="s1">vehicleDAO</span><span class="s2">.</span><span class="s1">deleteVehicle</span><span class="s2">(</span><span class="s1">vehicleId</span><span class="s2">);</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s4">&quot;Automjeti u fshi me sukses!&quot;</span><span class="s2">);</span>
+                <span class="s1">loadVehicles</span><span class="s2">(); </span><span class="s3">// Reload the table</span>
+            <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException ex</span><span class="s2">) {</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">,</span>
+                        <span class="s4">&quot;Gabim gjatë fshirjes së automjetit: &quot; </span><span class="s2">+ </span><span class="s1">ex</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">(),</span>
+                        <span class="s4">&quot;Gabim&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">ERROR_MESSAGE</span><span class="s2">);</span>
+                <span class="s1">ex</span><span class="s2">.</span><span class="s1">printStackTrace</span><span class="s2">();</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>

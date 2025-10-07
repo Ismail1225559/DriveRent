@@ -1,0 +1,68 @@
+<html>
+<head>
+<title>RentalDAO.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #6aab73;}
+.s5 { color: #2aacb8;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+RentalDAO.java</font>
+</center></td></tr></table>
+<pre><span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.*;</span>
+
+<span class="s0">public class </span><span class="s1">RentalDAO </span><span class="s2">{</span>
+    <span class="s3">// Krijo një qira (me transaksion)</span>
+    <span class="s0">public void </span><span class="s1">createRental</span><span class="s2">(</span><span class="s0">int </span><span class="s1">clientId</span><span class="s2">, </span><span class="s0">int </span><span class="s1">vehicleId</span><span class="s2">, </span><span class="s1">Date startDate</span><span class="s2">, </span><span class="s1">Date endDate</span><span class="s2">, </span><span class="s0">double </span><span class="s1">price</span><span class="s2">) </span><span class="s0">throws </span><span class="s1">SQLException </span><span class="s2">{</span>
+        <span class="s1">Connection conn </span><span class="s2">= </span><span class="s0">null</span><span class="s2">;</span>
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">conn </span><span class="s2">= </span><span class="s1">DatabaseConnection</span><span class="s2">.</span><span class="s1">getConnection</span><span class="s2">();</span>
+            <span class="s1">conn</span><span class="s2">.</span><span class="s1">setAutoCommit</span><span class="s2">(</span><span class="s0">false</span><span class="s2">); </span><span class="s3">// Fillon transaksionin</span>
+
+            <span class="s3">// Kontrollo nëse automjeti është i disponueshëm</span>
+            <span class="s1">String checkSql </span><span class="s2">= </span><span class="s4">&quot;SELECT status FROM vehicles WHERE id = ? FOR UPDATE&quot;</span><span class="s2">;</span>
+            <span class="s0">try </span><span class="s2">(</span><span class="s1">PreparedStatement checkStmt </span><span class="s2">= </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">prepareStatement</span><span class="s2">(</span><span class="s1">checkSql</span><span class="s2">)) {</span>
+                <span class="s1">checkStmt</span><span class="s2">.</span><span class="s1">setInt</span><span class="s2">(</span><span class="s5">1</span><span class="s2">, </span><span class="s1">vehicleId</span><span class="s2">);</span>
+                <span class="s1">ResultSet rs </span><span class="s2">= </span><span class="s1">checkStmt</span><span class="s2">.</span><span class="s1">executeQuery</span><span class="s2">();</span>
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">rs</span><span class="s2">.</span><span class="s1">next</span><span class="s2">() &amp;&amp; !</span><span class="s1">rs</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s4">&quot;status&quot;</span><span class="s2">).</span><span class="s1">equals</span><span class="s2">(</span><span class="s4">&quot;available&quot;</span><span class="s2">)) {</span>
+                    <span class="s0">throw new </span><span class="s1">SQLException</span><span class="s2">(</span><span class="s4">&quot;Automjeti nuk është i disponueshëm!&quot;</span><span class="s2">);</span>
+                <span class="s2">}</span>
+            <span class="s2">}</span>
+
+            <span class="s3">// Shto qirinë</span>
+            <span class="s1">String insertSql </span><span class="s2">= </span><span class="s4">&quot;INSERT INTO rentals (client_id, vehicle_id, start_date, end_date, total_price) VALUES (?, ?, ?, ?, ?)&quot;</span><span class="s2">;</span>
+            <span class="s0">try </span><span class="s2">(</span><span class="s1">PreparedStatement insertStmt </span><span class="s2">= </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">prepareStatement</span><span class="s2">(</span><span class="s1">insertSql</span><span class="s2">)) {</span>
+                <span class="s1">insertStmt</span><span class="s2">.</span><span class="s1">setInt</span><span class="s2">(</span><span class="s5">1</span><span class="s2">, </span><span class="s1">clientId</span><span class="s2">);</span>
+                <span class="s1">insertStmt</span><span class="s2">.</span><span class="s1">setInt</span><span class="s2">(</span><span class="s5">2</span><span class="s2">, </span><span class="s1">vehicleId</span><span class="s2">);</span>
+                <span class="s1">insertStmt</span><span class="s2">.</span><span class="s1">setDate</span><span class="s2">(</span><span class="s5">3</span><span class="s2">, </span><span class="s1">startDate</span><span class="s2">);</span>
+                <span class="s1">insertStmt</span><span class="s2">.</span><span class="s1">setDate</span><span class="s2">(</span><span class="s5">4</span><span class="s2">, </span><span class="s1">endDate</span><span class="s2">);</span>
+                <span class="s1">insertStmt</span><span class="s2">.</span><span class="s1">setDouble</span><span class="s2">(</span><span class="s5">5</span><span class="s2">, </span><span class="s1">price</span><span class="s2">);</span>
+                <span class="s1">insertStmt</span><span class="s2">.</span><span class="s1">executeUpdate</span><span class="s2">();</span>
+            <span class="s2">}</span>
+
+            <span class="s3">// Përditëso statusin e automjetit</span>
+            <span class="s1">String updateSql </span><span class="s2">= </span><span class="s4">&quot;UPDATE vehicles SET status = 'rented' WHERE id = ?&quot;</span><span class="s2">;</span>
+            <span class="s0">try </span><span class="s2">(</span><span class="s1">PreparedStatement updateStmt </span><span class="s2">= </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">prepareStatement</span><span class="s2">(</span><span class="s1">updateSql</span><span class="s2">)) {</span>
+                <span class="s1">updateStmt</span><span class="s2">.</span><span class="s1">setInt</span><span class="s2">(</span><span class="s5">1</span><span class="s2">, </span><span class="s1">vehicleId</span><span class="s2">);</span>
+                <span class="s1">updateStmt</span><span class="s2">.</span><span class="s1">executeUpdate</span><span class="s2">();</span>
+            <span class="s2">}</span>
+
+            <span class="s1">conn</span><span class="s2">.</span><span class="s1">commit</span><span class="s2">(); </span><span class="s3">// Krye transaksionin</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) {</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">conn </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">rollback</span><span class="s2">();</span>
+            <span class="s0">throw </span><span class="s1">e</span><span class="s2">;</span>
+        <span class="s2">} </span><span class="s0">finally </span><span class="s2">{</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">conn </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) </span><span class="s1">conn</span><span class="s2">.</span><span class="s1">setAutoCommit</span><span class="s2">(</span><span class="s0">true</span><span class="s2">);</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>

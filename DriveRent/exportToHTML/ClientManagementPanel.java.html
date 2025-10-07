@@ -1,0 +1,133 @@
+<html>
+<head>
+<title>ClientManagementPanel.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #bcbec4;}
+.s1 { color: #cf8e6d;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #6aab73;}
+.s5 { color: #2aacb8;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+ClientManagementPanel.java</font>
+</center></td></tr></table>
+<pre>
+    <span class="s1">import </span><span class="s0">javax</span><span class="s2">.</span><span class="s0">swing</span><span class="s2">.*;</span>
+<span class="s1">import </span><span class="s0">javax</span><span class="s2">.</span><span class="s0">swing</span><span class="s2">.</span><span class="s0">table</span><span class="s2">.</span><span class="s0">DefaultTableModel</span><span class="s2">;</span>
+<span class="s1">import </span><span class="s0">java</span><span class="s2">.</span><span class="s0">awt</span><span class="s2">.*;</span>
+<span class="s1">import </span><span class="s0">java</span><span class="s2">.</span><span class="s0">awt</span><span class="s2">.</span><span class="s0">event</span><span class="s2">.</span><span class="s0">ActionEvent</span><span class="s2">;</span>
+<span class="s1">import </span><span class="s0">java</span><span class="s2">.</span><span class="s0">sql</span><span class="s2">.</span><span class="s0">SQLException</span><span class="s2">;</span>
+<span class="s1">import </span><span class="s0">java</span><span class="s2">.</span><span class="s0">util</span><span class="s2">.</span><span class="s0">List</span><span class="s2">;</span>
+
+    <span class="s1">public class </span><span class="s0">ClientManagementPanel </span><span class="s1">extends </span><span class="s0">JPanel </span><span class="s2">{</span>
+        <span class="s1">private </span><span class="s0">JTable clientTable</span><span class="s2">;</span>
+        <span class="s1">private </span><span class="s0">DefaultTableModel tableModel</span><span class="s2">;</span>
+        <span class="s1">private </span><span class="s0">ClientDAO clientDAO</span><span class="s2">;</span>
+
+        <span class="s1">public </span><span class="s0">ClientManagementPanel</span><span class="s2">() {</span>
+            <span class="s0">clientDAO </span><span class="s2">= </span><span class="s1">new </span><span class="s0">ClientDAO</span><span class="s2">();</span>
+            <span class="s0">setLayout</span><span class="s2">(</span><span class="s1">new </span><span class="s0">BorderLayout</span><span class="s2">());</span>
+
+            <span class="s3">// Create the table model with column names</span>
+            <span class="s0">String</span><span class="s2">[] </span><span class="s0">columnNames </span><span class="s2">= {</span><span class="s4">&quot;ID&quot;</span><span class="s2">, </span><span class="s4">&quot;Emri&quot;</span><span class="s2">, </span><span class="s4">&quot;Mbiemri&quot;</span><span class="s2">, </span><span class="s4">&quot;Email&quot;</span><span class="s2">, </span><span class="s4">&quot;Telefon&quot;</span><span class="s2">};</span>
+            <span class="s0">tableModel </span><span class="s2">= </span><span class="s1">new </span><span class="s0">DefaultTableModel</span><span class="s2">(</span><span class="s0">columnNames</span><span class="s2">, </span><span class="s5">0</span><span class="s2">);</span>
+            <span class="s0">clientTable </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JTable</span><span class="s2">(</span><span class="s0">tableModel</span><span class="s2">);</span>
+
+            <span class="s3">// Scrollable table</span>
+            <span class="s0">JScrollPane scrollPane </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JScrollPane</span><span class="s2">(</span><span class="s0">clientTable</span><span class="s2">);</span>
+            <span class="s0">add</span><span class="s2">(</span><span class="s0">scrollPane</span><span class="s2">, </span><span class="s0">BorderLayout</span><span class="s2">.</span><span class="s0">CENTER</span><span class="s2">);</span>
+
+            <span class="s3">// CRUD Panel</span>
+            <span class="s0">JPanel crudPanel </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JPanel</span><span class="s2">();</span>
+            <span class="s0">JButton addBtn </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JButton</span><span class="s2">(</span><span class="s4">&quot;Shto Klient&quot;</span><span class="s2">);</span>
+            <span class="s0">JButton editBtn </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JButton</span><span class="s2">(</span><span class="s4">&quot;Modifiko&quot;</span><span class="s2">);</span>
+            <span class="s0">JButton deleteBtn </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JButton</span><span class="s2">(</span><span class="s4">&quot;Fshij&quot;</span><span class="s2">);</span>
+            <span class="s0">JButton refreshBtn </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JButton</span><span class="s2">(</span><span class="s4">&quot;Rifresko&quot;</span><span class="s2">);</span>
+
+            <span class="s0">crudPanel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s0">addBtn</span><span class="s2">);</span>
+            <span class="s0">crudPanel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s0">editBtn</span><span class="s2">);</span>
+            <span class="s0">crudPanel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s0">deleteBtn</span><span class="s2">);</span>
+            <span class="s0">crudPanel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s0">refreshBtn</span><span class="s2">);</span>
+
+            <span class="s0">add</span><span class="s2">(</span><span class="s0">crudPanel</span><span class="s2">, </span><span class="s0">BorderLayout</span><span class="s2">.</span><span class="s0">SOUTH</span><span class="s2">);</span>
+
+            <span class="s3">// Add action listeners</span>
+            <span class="s0">addBtn</span><span class="s2">.</span><span class="s0">addActionListener</span><span class="s2">(</span><span class="s1">this</span><span class="s0">::addClient</span><span class="s2">);</span>
+            <span class="s0">refreshBtn</span><span class="s2">.</span><span class="s0">addActionListener</span><span class="s2">(</span><span class="s0">e -&gt; loadClients</span><span class="s2">());</span>
+
+            <span class="s3">// Load clients when panel is created</span>
+            <span class="s0">loadClients</span><span class="s2">();</span>
+        <span class="s2">}</span>
+
+        <span class="s1">private void </span><span class="s0">loadClients</span><span class="s2">() {</span>
+            <span class="s3">// Clear the table</span>
+            <span class="s0">tableModel</span><span class="s2">.</span><span class="s0">setRowCount</span><span class="s2">(</span><span class="s5">0</span><span class="s2">);</span>
+
+            <span class="s1">try </span><span class="s2">{</span>
+                <span class="s0">List</span><span class="s2">&lt;</span><span class="s0">Client</span><span class="s2">&gt; </span><span class="s0">clients </span><span class="s2">= </span><span class="s0">clientDAO</span><span class="s2">.</span><span class="s0">getAllClients</span><span class="s2">();</span>
+                <span class="s1">for </span><span class="s2">(</span><span class="s0">Client client </span><span class="s2">: </span><span class="s0">clients</span><span class="s2">) {</span>
+                    <span class="s0">Object</span><span class="s2">[] </span><span class="s0">row </span><span class="s2">= {</span>
+                            <span class="s0">client</span><span class="s2">.</span><span class="s0">getId</span><span class="s2">(),</span>
+                            <span class="s0">client</span><span class="s2">.</span><span class="s0">getFirstName</span><span class="s2">(),</span>
+                            <span class="s0">client</span><span class="s2">.</span><span class="s0">getLastName</span><span class="s2">(),</span>
+                            <span class="s0">client</span><span class="s2">.</span><span class="s0">getEmail</span><span class="s2">(),</span>
+                            <span class="s0">client</span><span class="s2">.</span><span class="s0">getPhone</span><span class="s2">()</span>
+                    <span class="s2">};</span>
+                    <span class="s0">tableModel</span><span class="s2">.</span><span class="s0">addRow</span><span class="s2">(</span><span class="s0">row</span><span class="s2">);</span>
+                <span class="s2">}</span>
+            <span class="s2">} </span><span class="s1">catch </span><span class="s2">(</span><span class="s0">SQLException e</span><span class="s2">) {</span>
+                <span class="s0">JOptionPane</span><span class="s2">.</span><span class="s0">showMessageDialog</span><span class="s2">(</span><span class="s1">this</span><span class="s2">,</span>
+                        <span class="s4">&quot;Gabim gjatë ngarkimit të klientëve: &quot; </span><span class="s2">+ </span><span class="s0">e</span><span class="s2">.</span><span class="s0">getMessage</span><span class="s2">(),</span>
+                        <span class="s4">&quot;Gabim&quot;</span><span class="s2">, </span><span class="s0">JOptionPane</span><span class="s2">.</span><span class="s0">ERROR_MESSAGE</span><span class="s2">);</span>
+                <span class="s0">e</span><span class="s2">.</span><span class="s0">printStackTrace</span><span class="s2">();</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+
+        <span class="s1">private void </span><span class="s0">addClient</span><span class="s2">(</span><span class="s0">ActionEvent e</span><span class="s2">) {</span>
+            <span class="s0">JTextField firstNameField </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JTextField</span><span class="s2">(</span><span class="s5">10</span><span class="s2">);</span>
+            <span class="s0">JTextField lastNameField </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JTextField</span><span class="s2">(</span><span class="s5">10</span><span class="s2">);</span>
+            <span class="s0">JTextField emailField </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JTextField</span><span class="s2">(</span><span class="s5">10</span><span class="s2">);</span>
+            <span class="s0">JTextField phoneField </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JTextField</span><span class="s2">(</span><span class="s5">10</span><span class="s2">);</span>
+
+            <span class="s0">JPanel panel </span><span class="s2">= </span><span class="s1">new </span><span class="s0">JPanel</span><span class="s2">(</span><span class="s1">new </span><span class="s0">GridLayout</span><span class="s2">(</span><span class="s5">0</span><span class="s2">, </span><span class="s5">2</span><span class="s2">));</span>
+            <span class="s0">panel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s1">new </span><span class="s0">JLabel</span><span class="s2">(</span><span class="s4">&quot;Emri:&quot;</span><span class="s2">));</span>
+            <span class="s0">panel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s0">firstNameField</span><span class="s2">);</span>
+            <span class="s0">panel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s1">new </span><span class="s0">JLabel</span><span class="s2">(</span><span class="s4">&quot;Mbiemri:&quot;</span><span class="s2">));</span>
+            <span class="s0">panel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s0">lastNameField</span><span class="s2">);</span>
+            <span class="s0">panel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s1">new </span><span class="s0">JLabel</span><span class="s2">(</span><span class="s4">&quot;Email:&quot;</span><span class="s2">));</span>
+            <span class="s0">panel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s0">emailField</span><span class="s2">);</span>
+            <span class="s0">panel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s1">new </span><span class="s0">JLabel</span><span class="s2">(</span><span class="s4">&quot;Telefon:&quot;</span><span class="s2">));</span>
+            <span class="s0">panel</span><span class="s2">.</span><span class="s0">add</span><span class="s2">(</span><span class="s0">phoneField</span><span class="s2">);</span>
+
+            <span class="s1">int </span><span class="s0">result </span><span class="s2">= </span><span class="s0">JOptionPane</span><span class="s2">.</span><span class="s0">showConfirmDialog</span><span class="s2">(</span><span class="s1">this</span><span class="s2">, </span><span class="s0">panel</span><span class="s2">,</span>
+                    <span class="s4">&quot;Shto Klient të ri&quot;</span><span class="s2">, </span><span class="s0">JOptionPane</span><span class="s2">.</span><span class="s0">OK_CANCEL_OPTION</span><span class="s2">);</span>
+
+            <span class="s1">if </span><span class="s2">(</span><span class="s0">result </span><span class="s2">== </span><span class="s0">JOptionPane</span><span class="s2">.</span><span class="s0">OK_OPTION</span><span class="s2">) {</span>
+                <span class="s1">try </span><span class="s2">{</span>
+                    <span class="s0">clientDAO</span><span class="s2">.</span><span class="s0">addClient</span><span class="s2">(</span>
+                            <span class="s0">firstNameField</span><span class="s2">.</span><span class="s0">getText</span><span class="s2">(),</span>
+                            <span class="s0">lastNameField</span><span class="s2">.</span><span class="s0">getText</span><span class="s2">(),</span>
+                            <span class="s0">emailField</span><span class="s2">.</span><span class="s0">getText</span><span class="s2">(),</span>
+                            <span class="s0">phoneField</span><span class="s2">.</span><span class="s0">getText</span><span class="s2">()</span>
+                    <span class="s2">);</span>
+                    <span class="s0">JOptionPane</span><span class="s2">.</span><span class="s0">showMessageDialog</span><span class="s2">(</span><span class="s1">this</span><span class="s2">, </span><span class="s4">&quot;Klienti u shtua me sukses!&quot;</span><span class="s2">);</span>
+                    <span class="s0">loadClients</span><span class="s2">(); </span><span class="s3">// Reload the table</span>
+                <span class="s2">} </span><span class="s1">catch </span><span class="s2">(</span><span class="s0">SQLException ex</span><span class="s2">) {</span>
+                    <span class="s0">JOptionPane</span><span class="s2">.</span><span class="s0">showMessageDialog</span><span class="s2">(</span><span class="s1">this</span><span class="s2">,</span>
+                            <span class="s4">&quot;Gabim gjatë shtimit të klientit: &quot; </span><span class="s2">+ </span><span class="s0">ex</span><span class="s2">.</span><span class="s0">getMessage</span><span class="s2">(),</span>
+                            <span class="s4">&quot;Gabim&quot;</span><span class="s2">, </span><span class="s0">JOptionPane</span><span class="s2">.</span><span class="s0">ERROR_MESSAGE</span><span class="s2">);</span>
+                    <span class="s0">ex</span><span class="s2">.</span><span class="s0">printStackTrace</span><span class="s2">();</span>
+                <span class="s2">}</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+</pre>
+</body>
+</html>

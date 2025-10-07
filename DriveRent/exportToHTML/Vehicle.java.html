@@ -1,0 +1,83 @@
+<html>
+<head>
+<title>Vehicle.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+Vehicle.java</font>
+</center></td></tr></table>
+<pre><span class="s0">public class </span><span class="s1">Vehicle </span><span class="s2">{</span>
+    <span class="s0">private int </span><span class="s1">id</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">String model</span><span class="s2">;</span>
+    <span class="s0">private int </span><span class="s1">year</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">String vin</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">String color</span><span class="s2">;</span>
+    <span class="s0">private int </span><span class="s1">mileage</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">String status</span><span class="s2">; </span><span class="s3">// &quot;available&quot;, &quot;rented&quot;, &quot;maintenance&quot;</span>
+
+    <span class="s3">// Konstruktor pa ID (për insertim)</span>
+    <span class="s0">public </span><span class="s1">Vehicle</span><span class="s2">() {</span>
+        <span class="s3">// Empty constructor</span>
+    <span class="s2">}</span>
+
+    <span class="s3">// Konstruktor me parametra pa ID</span>
+    <span class="s0">public </span><span class="s1">Vehicle</span><span class="s2">(</span><span class="s1">String model</span><span class="s2">, </span><span class="s0">int </span><span class="s1">year</span><span class="s2">, </span><span class="s1">String vin</span><span class="s2">, </span><span class="s1">String color</span><span class="s2">, </span><span class="s0">int </span><span class="s1">mileage</span><span class="s2">, </span><span class="s1">String status</span><span class="s2">) {</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">model </span><span class="s2">= </span><span class="s1">model</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">year </span><span class="s2">= </span><span class="s1">year</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">vin </span><span class="s2">= </span><span class="s1">vin</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">color </span><span class="s2">= </span><span class="s1">color</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">mileage </span><span class="s2">= </span><span class="s1">mileage</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">status </span><span class="s2">= </span><span class="s1">status</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s3">// Konstruktor me ID (për lexim nga DB)</span>
+    <span class="s0">public </span><span class="s1">Vehicle</span><span class="s2">(</span><span class="s0">int </span><span class="s1">id</span><span class="s2">, </span><span class="s1">String model</span><span class="s2">, </span><span class="s0">int </span><span class="s1">year</span><span class="s2">, </span><span class="s1">String vin</span><span class="s2">, </span><span class="s1">String color</span><span class="s2">, </span><span class="s0">int </span><span class="s1">mileage</span><span class="s2">, </span><span class="s1">String status</span><span class="s2">) {</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">id </span><span class="s2">= </span><span class="s1">id</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">model </span><span class="s2">= </span><span class="s1">model</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">year </span><span class="s2">= </span><span class="s1">year</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">vin </span><span class="s2">= </span><span class="s1">vin</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">color </span><span class="s2">= </span><span class="s1">color</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">mileage </span><span class="s2">= </span><span class="s1">mileage</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">status </span><span class="s2">= </span><span class="s1">status</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s3">// Getters &amp; Setters për të gjitha fushat</span>
+    <span class="s0">public int </span><span class="s1">getId</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">id</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setId</span><span class="s2">(</span><span class="s0">int </span><span class="s1">id</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">id </span><span class="s2">= </span><span class="s1">id</span><span class="s2">; }</span>
+
+    <span class="s0">public </span><span class="s1">String getModel</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">model</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setModel</span><span class="s2">(</span><span class="s1">String model</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">model </span><span class="s2">= </span><span class="s1">model</span><span class="s2">; }</span>
+
+    <span class="s0">public int </span><span class="s1">getYear</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">year</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setYear</span><span class="s2">(</span><span class="s0">int </span><span class="s1">year</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">year </span><span class="s2">= </span><span class="s1">year</span><span class="s2">; }</span>
+
+    <span class="s0">public </span><span class="s1">String getVin</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">vin</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setVin</span><span class="s2">(</span><span class="s1">String vin</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">vin </span><span class="s2">= </span><span class="s1">vin</span><span class="s2">; }</span>
+
+    <span class="s0">public </span><span class="s1">String getColor</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">color</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setColor</span><span class="s2">(</span><span class="s1">String color</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">color </span><span class="s2">= </span><span class="s1">color</span><span class="s2">; }</span>
+
+    <span class="s0">public int </span><span class="s1">getMileage</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">mileage</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setMileage</span><span class="s2">(</span><span class="s0">int </span><span class="s1">mileage</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">mileage </span><span class="s2">= </span><span class="s1">mileage</span><span class="s2">; }</span>
+
+    <span class="s0">public </span><span class="s1">String getStatus</span><span class="s2">() { </span><span class="s0">return </span><span class="s1">status</span><span class="s2">; }</span>
+    <span class="s0">public void </span><span class="s1">setStatus</span><span class="s2">(</span><span class="s1">String status</span><span class="s2">) { </span><span class="s0">this</span><span class="s2">.</span><span class="s1">status </span><span class="s2">= </span><span class="s1">status</span><span class="s2">; }</span>
+
+    <span class="s3">// Metoda toString() për debug</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public </span><span class="s1">String toString</span><span class="s2">() {</span>
+        <span class="s0">return </span><span class="s4">&quot;Vehicle [id=&quot; </span><span class="s2">+ </span><span class="s1">id </span><span class="s2">+ </span><span class="s4">&quot;, model=&quot; </span><span class="s2">+ </span><span class="s1">model </span><span class="s2">+ </span><span class="s4">&quot;, status=&quot; </span><span class="s2">+ </span><span class="s1">status </span><span class="s2">+ </span><span class="s4">&quot;]&quot;</span><span class="s2">;</span>
+    <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>
